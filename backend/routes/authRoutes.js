@@ -2,32 +2,65 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-// REGISTER
-router.post("/register", async (req, res) => {
-  const { email, password } = req.body;
+// ✅ SIGNUP
+router.post("/signup", async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+    console.log("SIGNUP:", email, password);
 
-  const user = new User({ email, password: hashedPassword });
-  await user.save();
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser)
+      return res.status(400).json({ error: "User already exists" });
 
-  res.json({ message: "User registered" });
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = new User({
+      email,
+      password: hashedPassword,
+    });
+
+    await user.save();
+
+    res.json({ message: "Signup successful" });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// LOGIN
+// ✅ LOGIN
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  const user = await User.findOne({ email });
+    console.log("LOGIN INPUT:", email, password);
 
-  if (!user) return res.status(400).json({ message: "User not found" });
+    const user = await User.findOne({ email });
+    console.log("USER FROM DB:", user);
 
-  const isMatch = await bcrypt.compare(password, user.password);
+    if (!user) {
+      return res.status(400).json({ error: "User not found" });
+    }
 
-  if (!isMatch) return res.status(400).json({ message: "Wrong password" });
+    const isMatch = await bcrypt.compare(password, user.password);
+    console.log("PASSWORD MATCH:", isMatch);
 
-  res.json({ message: "Login successful" });
+    if (!isMatch) {
+      return res.status(400).json({ error: "Invalid password" });
+    }
+
+    const token = jwt.sign({ id: user._id }, "secretkey");
+
+    res.json({ token, userId: user._id });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

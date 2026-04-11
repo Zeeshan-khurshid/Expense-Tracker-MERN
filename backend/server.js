@@ -17,6 +17,9 @@ app.get("/", (req, res) => {
   res.send("API is running...");
 });
 
+const authRoutes = require("./routes/authRoutes");
+app.use("/api/auth", authRoutes);
+
 // connect DB
 mongoose.connect("mongodb://127.0.0.1:27017/expense-tracker")
 .then(() => console.log("MongoDB Connected"))

@@ -2,10 +2,12 @@ const mongoose = require("mongoose");
 
 const transactionSchema = new mongoose.Schema({
   amount: Number,
-  type: String, // income or expense
+  type: String,
   category: String,
-  date: String,
-  description: String,
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
 });
 
 module.exports = mongoose.model("Transaction", transactionSchema);

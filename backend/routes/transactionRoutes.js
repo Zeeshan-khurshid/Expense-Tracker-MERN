@@ -6,21 +6,33 @@ const Transaction = require("../models/Transaction");
 // Add transaction
 router.post("/add", async (req, res) => {
   try {
-    const newTransaction = new Transaction(req.body);
-    await newTransaction.save();
-    res.status(201).json(newTransaction);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    const { amount, type, category, userId } = req.body;
+
+    const transaction = new Transaction({
+      amount,
+      type,
+      category,
+      userId,
+    });
+
+    await transaction.save();
+
+    res.json(transaction);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
 // Get all transactions
 router.get("/", async (req, res) => {
   try {
-    const transactions = await Transaction.find();
-    res.status(200).json(transactions);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    const { userId } = req.query;
+
+    const data = await Transaction.find({ userId });
+
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
